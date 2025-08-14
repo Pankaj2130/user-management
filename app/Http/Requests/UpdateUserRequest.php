@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class UpdateUserRequest extends FormRequest
 {
@@ -18,5 +20,33 @@ class UpdateUserRequest extends FormRequest
             'email'    => 'sometimes|required|email|unique:users,email,' . $this->route('user'),
             'password' => 'sometimes|required|string|min:8',
         ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'name.required'     => 'Name is required when provided.',
+            'name.string'       => 'Name must be a valid string.',
+            'name.max'          => 'Name must not exceed 255 characters.',
+
+            'email.required'    => 'Email is required when provided.',
+            'email.email'       => 'Email must be a valid email address.',
+            'email.unique'      => 'Email already exists.',
+
+            'password.required' => 'Password is required when provided.',
+            'password.string'   => 'Password must be a valid string.',
+            'password.min'      => 'Password must be at least 8 characters long.',
+        ];
+    }
+
+    protected function failedValidation(Validator $validator)
+    {
+        throw new HttpResponseException(
+            response()->json([
+                'status'  => false,
+                'message' => 'Validation failed',
+                'errors'  => $validator->errors()
+            ], 422)
+        );
     }
 }
